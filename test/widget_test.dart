@@ -40,18 +40,12 @@ void main() {
     for (final label in [
       'Oeschinen Lake Campground',
       'Kandersteg, Switzerland',
-      '41',
     ]) {
       expect(
         find.descendant(of: title, matching: find.text(label)),
         findsOneWidget,
       );
     }
-    expect(
-      find.descendant(of: title, matching: find.byIcon(Icons.star)),
-      findsOneWidget,
-    );
-
     final buttons = find.descendant(
       of: find.byType(ButtonSection),
       matching: find.byType(ButtonWithText),
@@ -88,5 +82,49 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Toggles the lake favorite and count twice', (tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    final favorite = find.descendant(
+      of: find.byType(TitleSection),
+      matching: find.byType(FavoriteWidget),
+    );
+    final button = find.descendant(
+      of: favorite,
+      matching: find.byType(IconButton),
+    );
+    final filledStar = find.descendant(
+      of: button,
+      matching: find.byIcon(Icons.star),
+    );
+    final outlinedStar = find.descendant(
+      of: button,
+      matching: find.byIcon(Icons.star_border),
+    );
+    final count41 = find.descendant(of: favorite, matching: find.text('41'));
+    final count40 = find.descendant(of: favorite, matching: find.text('40'));
+
+    expect(filledStar, findsOneWidget);
+    expect(outlinedStar, findsNothing);
+    expect(count41, findsOneWidget);
+    expect(count40, findsNothing);
+
+    await tester.tap(button);
+    await tester.pump();
+
+    expect(filledStar, findsNothing);
+    expect(outlinedStar, findsOneWidget);
+    expect(count41, findsNothing);
+    expect(count40, findsOneWidget);
+
+    await tester.tap(button);
+    await tester.pump();
+
+    expect(filledStar, findsOneWidget);
+    expect(outlinedStar, findsNothing);
+    expect(count41, findsOneWidget);
+    expect(count40, findsNothing);
   });
 }

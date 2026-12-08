@@ -12,7 +12,6 @@ class MyApp extends StatelessWidget {
       title: appTitle,
       home: Scaffold(
         appBar: AppBar(title: const Text(appTitle)),
-        // #docregion add-widget
         body: const SingleChildScrollView(
           child: Column(
             children: [
@@ -35,7 +34,6 @@ class MyApp extends StatelessWidget {
             ],
           ),
         ),
-        // #enddocregion add-widget
       ),
     );
   }
@@ -70,11 +68,7 @@ class TitleSection extends StatelessWidget {
               ],
             ),
           ),
-          /*3*/
-          // #docregion icon
-          Icon(Icons.star, color: Colors.red[500]),
-          // #enddocregion icon
-          const Text('41'),
+          const FavoriteWidget(),
         ],
       ),
     );
@@ -149,7 +143,6 @@ class TextSection extends StatelessWidget {
   }
 }
 
-// #docregion image-section
 class ImageSection extends StatelessWidget {
   const ImageSection({super.key, required this.image});
 
@@ -157,9 +150,63 @@ class ImageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // #docregion image-asset
     return Image.asset(image, width: 600, height: 240, fit: BoxFit.cover);
-    // #enddocregion image-asset
   }
 }
-// #enddocregion image-section
+
+// #docregion favorite-widget
+class FavoriteWidget extends StatefulWidget {
+  const FavoriteWidget({super.key});
+
+  @override
+  State<FavoriteWidget> createState() => _FavoriteWidgetState();
+}
+// #enddocregion favorite-widget
+
+// #docregion favorite-state, favorite-state-fields, favorite-state-build
+class _FavoriteWidgetState extends State<FavoriteWidget> {
+  // #enddocregion favorite-state-build
+  bool _isFavorited = true;
+  int _favoriteCount = 41;
+  // #enddocregion favorite-state-fields
+
+  // #docregion toggle-favorite
+  void _toggleFavorite() {
+    setState(() {
+      if (_isFavorited) {
+        _favoriteCount -= 1;
+        _isFavorited = false;
+      } else {
+        _favoriteCount += 1;
+        _isFavorited = true;
+      }
+    });
+  }
+  // #enddocregion toggle-favorite
+
+  // #docregion favorite-state-build
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(0),
+          child: IconButton(
+            padding: const EdgeInsets.all(0),
+            alignment: Alignment.center,
+            icon: (_isFavorited
+                ? const Icon(Icons.star)
+                : const Icon(Icons.star_border)),
+            color: Colors.red[500],
+            onPressed: _toggleFavorite,
+          ),
+        ),
+        SizedBox(width: 18, child: SizedBox(child: Text('$_favoriteCount'))),
+      ],
+    );
+  }
+
+  // #docregion favorite-state-build
+}
+// #enddocregion favorite-state, favorite-state-build
