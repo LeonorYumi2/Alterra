@@ -1,10 +1,17 @@
+import 'dart:ui' as ui;
+
+import 'package:alterra/data/tourist_destinations.dart';
 import 'package:alterra/main.dart';
+import 'package:alterra/widgets/destination_sections.dart';
+import 'package:alterra/widgets/favorite_widget.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('Displays the official lake layout', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
+    await openDestination(tester, 'Oeschinen Lake Campground');
 
     final appBar = find.byType(AppBar);
     expect(
@@ -86,6 +93,7 @@ void main() {
 
   testWidgets('Toggles the lake favorite and count twice', (tester) async {
     await tester.pumpWidget(const MyApp());
+    await openDestination(tester, 'Oeschinen Lake Campground');
 
     final favorite = find.descendant(
       of: find.byType(TitleSection),
@@ -127,4 +135,159 @@ void main() {
     expect(count41, findsOneWidget);
     expect(count40, findsNothing);
   });
+
+  testWidgets('Lists and opens all eleven destinations', (tester) async {
+    final destinations = createTouristDestinations();
+    expect(
+      destinations.map((destination) => destination.id).toSet(),
+      hasLength(11),
+    );
+    expect(
+      destinations.map((destination) => destination.image).toSet(),
+      hasLength(11),
+    );
+    expect(destinations.map((destination) => destination.name), [
+      'Oeschinen Lake Campground',
+      'Parque Nacional Cotopaxi',
+      'Laguna del Quilotoa',
+      'Pailón del Diablo',
+      'Centro Histórico de Quito',
+      'Mitad del Mundo',
+      'Mindo',
+      'Centro Histórico de Cuenca',
+      'Tortuga Bay',
+      'Reserva de Producción de Fauna Chimborazo',
+      'Parque Nacional Cajas',
+    ]);
+
+    await tester.pumpWidget(const MyApp());
+    expect(find.text('Destinos turísticos'), findsOneWidget);
+    expect(
+      tester
+          .widget<ListView>(find.byType(ListView))
+          .childrenDelegate
+          .estimatedChildCount,
+      11,
+    );
+
+    for (final destination in destinations) {
+      await openDestination(tester, destination.name);
+      expect(find.text(destination.name), findsOneWidget);
+      expect(find.text(destination.location), findsOneWidget);
+      expect(find.text(destination.description), findsOneWidget);
+      final image = tester.widget<Image>(
+        find.descendant(
+          of: find.byType(ImageSection),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(image.image, AssetImage(destination.image));
+      if (destination.id != 'oeschinen') {
+        expectFavorite(Icons.star_border, '0');
+      }
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Destinos turísticos'), findsOneWidget);
+    }
+  });
+
+  testWidgets('Keeps independent favorites when returning to details', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await openDestination(tester, 'Parque Nacional Cotopaxi');
+    expectFavorite(Icons.star_border, '0');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FavoriteWidget),
+        matching: find.byType(IconButton),
+      ),
+    );
+    await tester.pump();
+    expectFavorite(Icons.star, '1');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openDestination(tester, 'Laguna del Quilotoa');
+    expectFavorite(Icons.star_border, '0');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await openDestination(tester, 'Oeschinen Lake Campground');
+    expectFavorite(Icons.star, '41');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await openDestination(tester, 'Parque Nacional Cotopaxi');
+    expectFavorite(Icons.star, '1');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FavoriteWidget),
+        matching: find.byType(IconButton),
+      ),
+    );
+    await tester.pump();
+    expectFavorite(Icons.star_border, '0');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await openDestination(tester, 'Parque Nacional Cotopaxi');
+    expectFavorite(Icons.star_border, '0');
+  });
+
+  testWidgets('Loads and decodes every bundled destination photograph', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      for (final destination in createTouristDestinations()) {
+        final data = await rootBundle.load(destination.image);
+        final codec = await ui.instantiateImageCodec(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        );
+        try {
+          final frame = await codec.getNextFrame();
+          try {
+            expect(
+              frame.image.width,
+              greaterThan(0),
+              reason: destination.image,
+            );
+            expect(
+              frame.image.height,
+              greaterThan(0),
+              reason: destination.image,
+            );
+          } finally {
+            frame.image.dispose();
+          }
+        } finally {
+          codec.dispose();
+        }
+      }
+    });
+  });
+}
+
+Future<void> openDestination(WidgetTester tester, String name) async {
+  final row = find.widgetWithText(ListTile, name);
+  if (row.evaluate().isEmpty) {
+    final list = tester.state<ScrollableState>(find.byType(Scrollable));
+    list.position.jumpTo(list.position.minScrollExtent);
+    await tester.pump();
+  }
+  await tester.scrollUntilVisible(row, 180);
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
+void expectFavorite(IconData icon, String count) {
+  final favorite = find.byType(FavoriteWidget);
+  expect(
+    find.descendant(of: favorite, matching: find.byIcon(icon)),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(of: favorite, matching: find.text(count)),
+    findsOneWidget,
+  );
 }
