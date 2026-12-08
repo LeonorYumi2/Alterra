@@ -87,6 +87,3 @@ flutter test
 
 Las pruebas comprueban el contenido de las fichas, el acceso a los once destinos, la independencia de los favoritos y su conservación durante la navegación. También verifican que las fotografías incluidas puedan cargarse y decodificarse.
 
-## Fuentes y atribuciones
-
-Consulta [FUENTES.md](FUENTES.md) para ver las referencias turísticas y la autoría, procedencia y licencia de cada fotografía.
