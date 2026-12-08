@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/tourist_destination.dart';
+import '../theme/alterra_theme.dart';
 
 class FavoriteWidget extends StatefulWidget {
   const FavoriteWidget({super.key, required this.destination});
@@ -19,26 +20,58 @@ class _FavoriteWidgetState extends State<FavoriteWidget> {
   @override
   Widget build(BuildContext context) {
     final destination = widget.destination;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(0),
-          child: IconButton(
-            padding: const EdgeInsets.all(0),
+    final isFavorited = destination.isFavorited;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    return AnimatedContainer(
+      duration: disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.fromLTRB(4, 3, 12, 3),
+      decoration: BoxDecoration(
+        color: isFavorited ? AlterraColors.favoriteFill : AlterraColors.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: isFavorited
+              ? AlterraColors.favoriteBorder
+              : AlterraColors.borderSubtle,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+            padding: EdgeInsets.zero,
             alignment: Alignment.center,
-            icon: destination.isFavorited
+            icon: isFavorited
                 ? const Icon(Icons.star)
                 : const Icon(Icons.star_border),
-            color: Colors.red[500],
+            iconSize: 22,
+            color: isFavorited
+                ? AlterraColors.favoriteStar
+                : AlterraColors.inkSecondary,
             onPressed: _toggleFavorite,
           ),
-        ),
-        SizedBox(
-          width: 18,
-          child: SizedBox(child: Text('${destination.favoriteCount}')),
-        ),
-      ],
+          const SizedBox(width: 2),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 16),
+            child: Text(
+              '${destination.favoriteCount}',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: isFavorited
+                    ? AlterraColors.botanical
+                    : AlterraColors.inkSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

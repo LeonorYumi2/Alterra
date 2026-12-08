@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:alterra/data/tourist_destinations.dart';
 import 'package:alterra/main.dart';
+import 'package:alterra/widgets/alterra_headers.dart';
 import 'package:alterra/widgets/destination_sections.dart';
 import 'package:alterra/widgets/favorite_widget.dart';
 import 'package:flutter/services.dart';
@@ -13,11 +14,17 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await openDestination(tester, 'Oeschinen Lake Campground');
 
-    final appBar = find.byType(AppBar);
+    final header = find.byType(AlterraDetailHeader);
+    expect(header, findsOneWidget);
     expect(
-      find.descendant(of: appBar, matching: find.text('Flutter layout demo')),
+      find.descendant(of: header, matching: find.text('alterra.')),
       findsOneWidget,
     );
+    expect(
+      find.descendant(of: header, matching: find.text('01 / 11')),
+      findsOneWidget,
+    );
+    expect(find.text('Flutter layout demo'), findsNothing);
 
     final scrollView = tester.widget<SingleChildScrollView>(
       find.byType(SingleChildScrollView),
@@ -59,9 +66,9 @@ void main() {
     );
     expect(buttons, findsNWidgets(3));
     for (final (index, (label, icon)) in [
-      ('CALL', Icons.call),
-      ('ROUTE', Icons.near_me),
-      ('SHARE', Icons.share),
+      ('LLAMAR', Icons.call),
+      ('RUTA', Icons.near_me),
+      ('COMPARTIR', Icons.share),
     ].indexed) {
       final button = buttons.at(index);
       expect(
@@ -161,7 +168,10 @@ void main() {
     ]);
 
     await tester.pumpWidget(const MyApp());
-    expect(find.text('Destinos turísticos'), findsOneWidget);
+    expect(find.text('El mundo por descubrir'), findsOneWidget);
+    expect(find.text('alterra.'), findsOneWidget);
+    expect(find.text('11 destinos'), findsOneWidget);
+    expect(find.text('2 países'), findsOneWidget);
     expect(
       tester
           .widget<ListView>(find.byType(ListView))
@@ -188,7 +198,7 @@ void main() {
 
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('Destinos turísticos'), findsOneWidget);
+      expect(find.text('El mundo por descubrir'), findsOneWidget);
     }
   });
 
@@ -276,6 +286,8 @@ Future<void> openDestination(WidgetTester tester, String name) async {
     await tester.pump();
   }
   await tester.scrollUntilVisible(row, 180);
+  await tester.ensureVisible(row);
+  await tester.pump();
   await tester.tap(row);
   await tester.pumpAndSettle();
 }
